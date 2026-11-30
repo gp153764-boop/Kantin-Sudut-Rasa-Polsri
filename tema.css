@@ -1,0 +1,108 @@
+/* ========== TEMA MERAH KANTIN POLSRI: index.html dan penjual.html ========== */
+@import url("https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Lobster+Two:ital,wght@1,700&display=swap");
+:root{--p:#d9231d;--p2:#b81812;--kuning:#ffc21c;--dark:#231815;--mut:#766966;--line:#f0e4e1;--bg:#fff}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+html body{font-family:"Hind",system-ui,sans-serif;background:#fff;color:var(--dark)}
+html body .btn{border-radius:8px}
+html body .btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+html body .btn.pri:hover{background:var(--p2)}
+
+/* Navigasi */
+html body header.atas{background:var(--p);box-shadow:none}
+html body header.atas .nav{max-width:1140px;padding:12px 18px;gap:12px}
+html body .atas .logo{display:flex;gap:8px;align-items:center;text-decoration:none;color:#fff;margin-right:auto;font-size:24px;line-height:1}
+.atas .logo em{font-style:normal;color:var(--kuning)}
+.atas .logo small{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;font-weight:600}
+.atas nav{display:flex;gap:26px;margin-right:auto}
+.atas nav a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.atas nav a:hover,.atas nav a:first-child{color:var(--kuning)}
+.atas .ikon{background:rgba(255,255,255,.15);color:#fff;border-radius:99px;padding:8px 11px;font-size:17px}
+
+/* Bagian depan */
+.depan{background:radial-gradient(circle at 78% 40%,#f0522c,transparent 48%),linear-gradient(180deg,#d9231d,#c71a15);color:#fff;overflow:hidden;position:relative}
+.depan::before{content:"🍕";position:absolute;left:-110px;top:-20px;font-size:190px;opacity:.9;transform:rotate(25deg)}
+.depan .wadah{max-width:1140px;margin:auto;padding:34px 18px 56px;display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center;position:relative}
+.salam,.judul>span{font-family:"Lobster Two",cursive;font-style:italic;font-size:19px;color:var(--kuning)}
+html body .depan h1{font-size:clamp(30px,4.6vw,50px);line-height:1.2;margin:6px 0 12px}
+.depan p{max-width:460px;opacity:.92}
+.cari{display:flex;background:#fff;border-radius:8px;padding:5px;margin:20px 0 16px;max-width:520px}
+html body .cari :is(input,select){border:0;border-radius:0;background:#fff;color:var(--dark);min-width:0;box-shadow:none;transform:none}
+html body .cari select{width:170px;border-right:2px solid var(--line)}
+.cari input{flex:1}
+.cari button{background:var(--kuning);color:var(--dark);font-weight:700;border-radius:6px;padding:0 22px}
+.hitung{font-size:20px;font-weight:700;display:flex;gap:14px;flex-wrap:wrap}
+.hitung b{color:var(--kuning);font-variant-numeric:tabular-nums}
+.andalan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:520px;margin-top:44px}
+.andalan button{background:#fff;color:var(--dark);border-radius:16px;padding:0 10px 12px;display:flex;flex-direction:column;align-items:center;transition:transform .2s}
+.andalan button:hover{transform:translateY(-6px)}
+.andalan .foto{width:68px;height:68px;margin-top:-30px;border-radius:50%;border:4px solid #fff;background:#fff1d6;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+.andalan img{width:100%;height:100%;object-fit:cover}
+.andalan .bintang{font-size:12px;color:#d48806}
+.andalan .nama{font-weight:600;font-size:14px;line-height:1.3;text-align:center}
+.andalan b{font-size:17px;color:var(--p)}
+.skuter{width:100%;max-width:500px;display:block;margin:auto}
+.skuter .badan{animation:mesin .5s ease-in-out infinite alternate}
+.skuter .angin{animation:angin 1s ease-in-out infinite}
+@keyframes mesin{to{transform:translateY(4px)}}
+@keyframes angin{50%{transform:translateX(-14px);opacity:.15}}
+
+/* Menu: kategori di samping, kartu di kanan */
+html body main{max-width:1140px;padding:0 18px 50px}
+.judul{text-align:center;padding:30px 0 18px}
+.judul>span{color:var(--p)}
+html body .judul h2{margin:0;font-size:30px}
+#menuOf{color:var(--p)}
+html body .tools{max-width:620px;margin:0 auto 22px}
+.menu-wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start;margin-bottom:44px}
+html body .cats{flex-direction:column;gap:0;position:sticky;top:84px}
+html body .cats .chip{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:15px 8px;color:var(--dark);font-size:16px}
+html body .cats .chip::before{content:"🍽️";margin-right:14px}
+html body .cats [data-cat="Makanan Berat"]::before{content:"🍛"}
+html body .cats [data-cat="Minuman"]::before{content:"🥤"}
+html body .cats [data-cat="Snack"]::before{content:"🍟"}
+html body .cats .chip.on{color:var(--p);border-bottom:3px solid var(--p)}
+html body .grid{margin:0;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+html body .card{border:0;border-radius:16px;box-shadow:0 5px 22px rgba(60,20,10,.1)}
+html body .pic{height:190px;background:#fbf1e8;font-size:84px}
+html body .cb{display:grid;grid-template-columns:1fr auto;align-content:start;column-gap:8px}
+html body .cb>*{grid-column:1/-1}
+html body .cb .rt{grid-column:1;align-self:center}
+html body .cb .pr{grid-column:2;font-size:18px;color:var(--dark);margin:0}
+html body .cb h3{font-size:17px}
+html body .cb .row{align-self:end}
+
+/* Bagian lain */
+html body main h2{font-size:26px}
+html body .store{border:0;box-shadow:0 5px 18px rgba(60,20,10,.09)}
+html body .store.on{outline:2px solid var(--p);background:#fff5f3}
+html body .acak{background:linear-gradient(120deg,#d9231d,#a91410)}
+html body footer{background:#231815}
+
+/* Halaman penjual */
+html body #login,html body #setup{background:linear-gradient(130deg,#d9231d,#f0522c,#a91410,#d9231d);background-size:300% 300%}
+html body #app{background:#faf6f5;min-height:100vh}
+html body #app header{background:var(--p)}
+html body #app .nav .t{color:var(--kuning)}
+html body #app .nav .btn{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+html body #app .nav .btn.open{background:#15803d}
+html body #app .nav .btn.closed{background:#231815}
+html body .tabs button.on{background:var(--p);border-color:var(--p);color:#fff}
+html body :is(.panel,.o,.stat){border-color:var(--line);box-shadow:0 5px 18px rgba(60,20,10,.07)}
+html body .mrow:hover{background:#fff5f3}
+
+@media(max-width:860px){
+  .depan .wadah{grid-template-columns:minmax(0,1fr)}
+  .gambar{order:-1}.skuter{max-width:280px}
+  .depan::before{display:none}
+  .atas nav{order:5;width:100%;overflow-x:auto;white-space:nowrap;gap:20px}
+  .menu-wrap{grid-template-columns:minmax(0,1fr)}
+  html body .cats{flex-direction:row;overflow-x:auto;position:static;white-space:nowrap}
+}
+@media(max-width:560px){
+  .cari{flex-wrap:wrap;gap:4px}
+  html body .cari select{width:100%;border-right:0;border-bottom:2px solid var(--line)}
+  .cari button{padding:9px 16px}
+  .andalan{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skuter *{animation:none!important}}
+@media(max-width:1439px){.depan::before{display:none}}

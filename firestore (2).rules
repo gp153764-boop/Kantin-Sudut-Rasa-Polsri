@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // PERAN STAF: dokumen roles/{UID} berisi role ("admin" / "kasir") dan active (true/false)
+    function peran() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid)).data;
+    }
+    function punyaPeran(daftar) {
+      return request.auth != null
+             && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+             && peran().active == true
+             && peran().role in daftar;
+    }
+    function isAdmin() { return punyaPeran(['admin']); }
+    function isStaf()  { return punyaPeran(['admin', 'kasir']); }
+    function diblokir(storeId) {
+      return exists(/databases/$(database)/documents/blocked/$(storeId));
+    }
+
+    // Admin pertama dibuat manual lewat Firebase Console.
+    // Admin hanya boleh membuat / mengubah akun KASIR dari website.
+    match /roles/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.role == 'kasir';
+      allow update: if isAdmin() && resource.data.role == 'kasir'
+                    && request.resource.data.role == 'kasir';
+      allow delete: if false;
+    }
+
+    // TOKO DIBLOKIR: semua boleh melihat, hanya admin yang mengubah
+    match /blocked/{storeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // TOKO: penjual mengelola tokonya sendiri, admin boleh buka / tutup
+    match /stores/{storeId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == storeId
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if (request.auth != null
+                        && request.auth.uid == storeId
+                        && request.resource.data.uid == request.auth.uid)
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open']));
+      allow delete: if (request.auth != null && request.auth.uid == storeId)
+                    || isAdmin();
+    }
+
+    // MENU: penjual mengelola menunya, admin boleh sembunyikan / hapus
+    match /products/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.storeId == request.auth.uid
+                    && exists(/databases/$(database)/documents/stores/$(request.auth.uid));
+      allow update: if (request.auth != null
+                        && resource.data.storeId == request.auth.uid
+                        && request.resource.data.storeId == request.auth.uid)
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available']));
+      allow delete: if (request.auth != null && resource.data.storeId == request.auth.uid)
+                    || isAdmin();
+    }
+
+    // PESANAN
+    match /orders/{id} {
+      allow get: if true;
+      allow list: if isStaf()
+                  || (request.auth != null && resource.data.storeId == request.auth.uid);
+      // pesanan baru selalu "belum bayar"
+      allow create: if request.resource.data.status == 0
+                    && request.resource.data.paid == false
+                    && request.resource.data.storeId is string
+                    && !diblokir(request.resource.data.storeId)
+                    && request.resource.data.total is number
+                    && request.resource.data.total >= 0
+                    && request.resource.data.items is list
+                    && request.resource.data.items.size() > 0
+                    && request.resource.data.items.size() <= 40;
+      // penjual: status & pembayaran pesanan tokonya
+      allow update: if (request.auth != null
+                        && resource.data.storeId == request.auth.uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paid']))
+      // kasir: hanya menandai lunas atas namanya sendiri
+                    || (isStaf()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paid','paidAt','paidBy'])
+                        && request.resource.data.paid == true
+                        && request.resource.data.paidBy == request.auth.uid
+                        && resource.data.status != -1)
+      // admin: membatalkan pesanan yang belum dibayar
+                    || (isAdmin()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                        && request.resource.data.status == -1
+                        && resource.data.paid == false);
+      allow delete: if false;
+    }
+  }
+}
