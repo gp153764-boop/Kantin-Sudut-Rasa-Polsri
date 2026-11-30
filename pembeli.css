@@ -1,0 +1,208 @@
+/* ========== PENYEMPURNAAN HALAMAN PEMBELI (khusus index.html) ==========
+   Dimuat paling akhir dan hanya oleh index.html, jadi penjual.html tidak ikut berubah.
+
+   Alasan tiap keputusan:
+   - Warna: krem dan putih jadi dasar halaman, coklat tua untuk teks, blok Acak, dan footer.
+     Merah Polsri #d9231d hanya untuk tombol, harga, dan tulisan tangan kecil, supaya halaman
+     tidak terasa merah semua (permintaan pemilik). Kuning #ffc21c untuk aksen di atas coklat.
+   - Foto asli area kantin (poto1.jpeg) jadi gambar utama: pembeli langsung tahu tempatnya.
+   - Font: Hind (teks) dan Lobster Two (tulisan tangan kecil di atas judul) dipertahankan dari tema.
+   - Motif: sobekan tiket (garis putus-putus + lekukan) diambil dari tiket pesanan berbarcode,
+     dipakai di Cara Pesan dan ajakan jadi penjual.
+   - Bayangan hanya untuk benda yang melayang (tombol Bantuan, kartu menu saat disorot).
+   - Gerak: motor masuk sekali saat halaman dibuka (tanda "diantar"), sisanya hanya transisi.
+*/
+body.pembeli{
+  --merah:#d9231d;--merah-tua:#a91410;--kuning:#ffc21c;--coklat:#231815;
+  --krem:#fff6e9;--krem-garis:#ecd3b0;--teks-redup:#6b5d5a;--hijau:#15803d;--bahaya:#b91c1c;
+  background:#fff;
+}
+
+/* Fokus keyboard yang terlihat (menggantikan outline:none dari index.css) */
+body.pembeli :focus-visible{outline:3px solid var(--coklat);outline-offset:2px}
+body.pembeli :is(.acak,footer) :focus-visible{outline-color:var(--kuning)}
+
+/* ---------- Navigasi (putih, merah hanya di logo) ---------- */
+body.pembeli header.atas{background:#fff;border-bottom:1px solid #efe2de}
+body.pembeli .atas .logo{color:var(--coklat)}
+body.pembeli .atas .logo em{color:var(--merah)}
+body.pembeli .atas nav a,body.pembeli .atas nav a:first-child{color:var(--coklat);padding:10px 0}
+body.pembeli .atas nav a:hover{color:var(--coklat);text-decoration:underline;text-decoration-color:var(--merah);text-decoration-thickness:3px;text-underline-offset:8px}
+body.pembeli .atas .ikon{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:8px;font-size:15px;font-weight:600;background:var(--krem);color:var(--coklat)}
+body.pembeli .atas .ikon:hover{background:#fbe8cf}
+body.pembeli .ikon svg,body.pembeli .fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+body.pembeli .atas .badge{background:var(--merah);color:#fff;font-weight:700;font-size:12px;min-width:20px;text-align:center;margin:0}
+body.pembeli .badge[hidden]{display:none}
+
+/* ---------- Bagian depan: krem + foto kantin ---------- */
+body.pembeli .depan{background:var(--krem);color:var(--coklat)}
+body.pembeli .depan::before{content:none}
+body.pembeli .depan .wadah{padding:44px 18px 72px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px}
+body.pembeli .depan .salam{color:var(--merah)}
+body.pembeli .depan p{opacity:1;color:#4a3d3a}
+body.pembeli .cari{border:1.5px solid #ead9d5}
+body.pembeli .hitung{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ead9d5;border-radius:8px;padding:8px 14px;font-size:17px}
+body.pembeli .hitung b{color:var(--coklat);font-size:20px}
+body.pembeli .hitung::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hijau);flex-shrink:0}
+body.pembeli .hitung.tutup::before{background:none;box-shadow:inset 0 0 0 2px var(--teks-redup)}
+body.pembeli .andalan button{border:1.5px solid #ead9d5}
+body.pembeli .andalan .bintang{color:#8a4b00;font-weight:600}
+body.pembeli .gambar{position:relative}
+body.pembeli .foto-kantin{margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(60,20,10,.16)}
+body.pembeli .foto-kantin img{display:block;width:100%;height:auto;aspect-ratio:738/411;object-fit:cover}
+body.pembeli .foto-kantin figcaption{padding:12px 16px 12px 170px;font-size:14px;color:var(--teks-redup);text-align:right}
+body.pembeli .skuter{position:absolute;left:-56px;bottom:-40px;width:210px;max-width:none;margin:0}
+body.pembeli .skuter .angin{stroke:#d9b98f}
+body.pembeli .skuter .badan,body.pembeli .skuter .angin{animation:none}
+body.pembeli .skuter{animation:motorMasuk .9s cubic-bezier(.2,.8,.2,1) .2s both}
+body.pembeli .skuter .angin{animation:anginSekali 1.1s ease .5s both}
+@keyframes motorMasuk{from{transform:translateX(-70px);opacity:0}}
+@keyframes anginSekali{from{opacity:0;transform:translateX(30px)}}
+
+/* ---------- Judul bagian ---------- */
+body.pembeli .skrip{display:block;font-family:"Lobster Two",cursive;font-style:italic;font-weight:700;font-size:20px;color:var(--merah);margin-bottom:2px}
+body.pembeli .kepala h2{font-size:30px;line-height:1.2;margin:0}
+body.pembeli .kepala p{color:var(--teks-redup);margin-top:8px;max-width:340px}
+
+/* ---------- Toko ---------- */
+body.pembeli .toko-sec{padding:52px 0 8px}
+body.pembeli .toko-sec .kepala{margin-bottom:18px}
+body.pembeli .store{border:1.5px solid #ead9d5;box-shadow:none;min-height:84px}
+body.pembeli .store:hover{box-shadow:none;border-color:#d8b7b0}
+body.pembeli .store.on{outline:none;border-color:var(--merah);background:#fff5f3}
+body.pembeli .store .se{background:var(--krem)}
+body.pembeli .store small{color:var(--teks-redup)}
+body.pembeli .store .stt{color:var(--hijau)}
+body.pembeli .store .stt.x{color:var(--bahaya)}
+
+/* ---------- Menu ---------- */
+body.pembeli .judul{padding:52px 0 18px;text-align:left}
+body.pembeli .judul>span{display:block;font-size:20px}
+body.pembeli .judul h2{font-size:30px}
+body.pembeli .tools{display:flex;gap:10px;max-width:none;margin:0 0 24px}
+body.pembeli .tools input{max-width:520px}
+body.pembeli .tools select{max-width:190px}
+body.pembeli .tools :is(input,select){min-height:46px;border-color:#e3d3cf}
+body.pembeli .cats .chip::before{content:none}
+body.pembeli .cats .chip{min-height:48px}
+body.pembeli .card{border:1px solid #efe2de;box-shadow:none;transition:transform .2s,box-shadow .2s}
+body.pembeli .card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(60,20,10,.12)}
+body.pembeli .pic{background:var(--krem)}
+body.pembeli .pic .st{color:var(--hijau);font-size:12px}
+body.pembeli .pic .st.low{color:var(--bahaya)}
+body.pembeli .cb .cat{color:var(--teks-redup)}
+body.pembeli .cb .rt{color:#8a4b00;font-weight:600}
+body.pembeli .cb .row .btn{min-height:42px;font-size:14px}
+body.pembeli .empty{color:var(--teks-redup);line-height:1.6}
+body.pembeli .empty b{color:var(--coklat);font-size:17px}
+
+/* ---------- Acak menu ---------- */
+body.pembeli .acak{display:grid;grid-template-columns:1fr minmax(0,420px);gap:28px;align-items:center;margin:44px 0 72px;padding:34px;border-radius:16px;background:var(--coklat);color:#fff}
+body.pembeli .acak .skrip{color:var(--kuning)}
+body.pembeli .acak h2{font-size:30px;margin:0 0 6px}
+body.pembeli .acak p{opacity:.92;max-width:420px;margin-bottom:18px}
+body.pembeli #btnAcak{background:#fff;color:var(--coklat);border:0;min-height:46px;padding:0 22px;font-size:15px}
+body.pembeli .hasil{min-height:104px;border-radius:12px;min-width:0}
+body.pembeli .hasil .t{color:var(--teks-redup)}
+body.pembeli .hasil .t b{color:var(--coklat)}
+body.pembeli .hasil .btn{min-height:40px}
+
+/* ---------- Cara pesan: potongan tiket ---------- */
+body.pembeli .cara{margin-bottom:80px}
+body.pembeli .stub{list-style:none;counter-reset:langkah;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--krem);border-radius:14px;margin-top:20px}
+body.pembeli .stub li{counter-increment:langkah;padding:24px 24px 28px;position:relative}
+body.pembeli .stub li+li{border-left:2px dashed var(--krem-garis);
+  background:radial-gradient(circle at 0 0,#fff 10px,transparent 11px),radial-gradient(circle at 0 100%,#fff 10px,transparent 11px)}
+body.pembeli .stub li::before{content:counter(langkah);display:block;font-family:"Lobster Two",cursive;font-style:italic;font-weight:700;font-size:42px;line-height:1;color:var(--merah);margin-bottom:12px}
+body.pembeli .stub b{display:block;font-size:18px;margin-bottom:4px}
+body.pembeli .stub span{color:var(--teks-redup);font-size:15px;line-height:1.5}
+
+/* ---------- Lokasi ---------- */
+body.pembeli .lokasi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start;margin-bottom:80px}
+body.pembeli .lokasi h2{font-size:30px;margin:0 0 10px}
+body.pembeli .lokasi-teks>p{color:var(--teks-redup);max-width:420px}
+body.pembeli .lokasi address{font-style:normal;font-size:18px;font-weight:600;line-height:1.5;margin:16px 0}
+body.pembeli .kontak{display:grid;gap:10px;margin-bottom:22px}
+body.pembeli .kontak dt{font-size:13px;font-weight:700;color:var(--teks-redup)}
+body.pembeli .kontak dd{margin:0}
+body.pembeli .kontak a{color:var(--merah);font-weight:700}
+body.pembeli .lokasi-aksi{display:flex;gap:10px;flex-wrap:wrap}
+body.pembeli .lokasi-aksi .btn{min-height:46px;display:inline-flex;align-items:center;padding:0 20px;font-size:15px}
+body.pembeli .peta{display:block;width:100%;height:360px;border:0;border-radius:14px;background:var(--krem)}
+
+/* ---------- FAQ ---------- */
+body.pembeli .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;margin-bottom:72px}
+body.pembeli .faq details{background:none;border:0;border-bottom:1px solid #ead9d5;border-radius:0;padding:0;margin:0}
+body.pembeli .faq details:first-child{border-top:1px solid #ead9d5}
+body.pembeli .faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;font-size:17px;font-weight:600}
+body.pembeli .faq summary::-webkit-details-marker{display:none}
+body.pembeli .faq summary::after{content:"+";font-size:24px;font-weight:400;color:var(--merah);line-height:1}
+body.pembeli .faq details[open] summary::after{content:"−"}
+body.pembeli .faq details p{margin:0 0 16px;font-size:15px;color:var(--teks-redup);max-width:560px}
+
+/* ---------- Ajakan jadi penjual ---------- */
+body.pembeli .join{position:relative;background:var(--krem);border:0;border-radius:0;margin:0;padding:44px max(18px,calc((100% - 1140px)/2 + 18px));display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+body.pembeli .join::before{content:"";position:absolute;left:0;right:0;top:0;border-top:2px dashed var(--krem-garis)}
+body.pembeli .join h2{font-size:24px;margin:0 0 4px}
+body.pembeli .join p{color:var(--teks-redup)}
+body.pembeli .join .btn{min-height:46px;display:inline-flex;align-items:center;padding:0 22px;font-size:15px}
+
+/* ---------- Footer ---------- */
+body.pembeli footer{padding:44px 18px 28px}
+body.pembeli .keatas{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+body.pembeli .foot{max-width:1140px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+body.pembeli .foot-logo{display:block;font-size:26px;color:#fff;margin-bottom:6px}
+body.pembeli .foot-logo em{font-style:normal;color:var(--kuning)}
+body.pembeli .foot-merek p{max-width:340px}
+body.pembeli .foot-alamat{margin-top:12px;line-height:1.6}
+body.pembeli .foot-alamat a{color:#ffd98a}
+body.pembeli footer h4{font-size:15px;margin-bottom:4px}
+body.pembeli footer ul{list-style:none}
+body.pembeli footer li :is(a,button){display:inline-flex;align-items:center;min-height:40px;color:#ffd98a;text-decoration:none;background:none;padding:0;font:inherit}
+body.pembeli footer li :is(a,button):hover{text-decoration:underline}
+body.pembeli .copy{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;max-width:1140px;margin:28px auto 0}
+
+/* ---------- Tombol melayang & jendela ---------- */
+body.pembeli .fab{animation:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;border-radius:12px;box-shadow:0 8px 20px rgba(60,20,10,.28)}
+body.pembeli .fab:hover{transform:translateY(-2px)}
+body.pembeli .close{width:40px;height:40px;font-size:20px}
+body.pembeli .qty button{width:34px;height:34px}
+
+/* ---------- Layar kecil ---------- */
+@media(max-width:860px){
+  body.pembeli .atas nav{scrollbar-width:none}
+  body.pembeli .atas nav::-webkit-scrollbar{display:none}
+  body.pembeli .depan .wadah{grid-template-columns:minmax(0,1fr);gap:40px}
+  body.pembeli .gambar{order:0;margin:0 0 20px 24px}
+  body.pembeli .skuter{width:150px;left:-30px;bottom:-34px}
+  body.pembeli .lokasi{grid-template-columns:minmax(0,1fr);gap:24px}
+  body.pembeli .peta{height:300px}
+  body.pembeli .acak{grid-template-columns:minmax(0,1fr);padding:26px 20px}
+  body.pembeli .stub{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.pembeli .stub li:nth-child(3){border-left:0;background:none;border-top:2px dashed var(--krem-garis)}
+  body.pembeli .stub li:nth-child(4){border-top:2px dashed var(--krem-garis)}
+  body.pembeli .faq{grid-template-columns:minmax(0,1fr);gap:16px}
+  body.pembeli .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.pembeli .foot-merek{grid-column:1/-1}
+}
+@media(max-width:560px){
+  body.pembeli .atas .lbl{display:none}
+  body.pembeli .atas .ikon{padding:0 11px}
+  body.pembeli .depan .wadah{padding:24px 16px 52px;gap:32px}
+  body.pembeli .gambar{margin:0 0 16px 16px}
+  body.pembeli .skuter{width:110px;left:-22px;bottom:-26px}
+  body.pembeli .foto-kantin figcaption{padding-left:96px;font-size:13px}
+  body.pembeli .lokasi h2{font-size:25px}
+  body.pembeli .kepala h2,body.pembeli .acak h2{font-size:25px}
+  body.pembeli .tools select{max-width:none;flex:1 1 100%}
+  body.pembeli .stub{grid-template-columns:minmax(0,1fr)}
+  body.pembeli .stub li{padding:20px 20px 22px}
+  body.pembeli .stub li+li{border-left:0;border-top:2px dashed var(--krem-garis);
+    background:radial-gradient(circle at 0 0,#fff 10px,transparent 11px),radial-gradient(circle at 100% 0,#fff 10px,transparent 11px)}
+  body.pembeli .stub li::before{font-size:34px;margin-bottom:6px}
+  body.pembeli .join{padding:36px 16px}
+  body.pembeli .join .btn{width:100%;justify-content:center}
+  body.pembeli .foot{grid-template-columns:minmax(0,1fr)}
+  body.pembeli .fab{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){body.pembeli .skuter,body.pembeli .skuter .angin{animation:none}}

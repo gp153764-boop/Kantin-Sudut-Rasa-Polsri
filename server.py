@@ -25,6 +25,8 @@ FILE_PUBLIK = {
     "staf.js",
     "tiket.js",
     "tiket.css",
+    "pembeli.css",
+    "poto1.jpeg",
     "index.css",
     "penjual.css",
     "firebase-config.js",
