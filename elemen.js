@@ -13,9 +13,9 @@
   function perbaruiAndalan() {
     if (!window.state || !window.state.loaded) return;
     const html = bisaDipesan().sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3).map(p => `
-      <button data-id="${aman(p.id)}" title="Tambah ke keranjang">
+      <button data-id="${aman(p.id)}" aria-label="Tambah ${aman(p.name)} ke keranjang">
         <span class="foto">${p.img ? `<img src="${aman(p.img)}" alt="">` : aman(p.emoji || "🍽️")}</span>
-        <span class="bintang">⭐ ${Number(p.rating || 4.5).toFixed(1)}</span>
+        ${p.rating ? `<span class="bintang">★ ${Number(p.rating).toFixed(1)}</span>` : ""}
         <span class="nama">${aman(p.name)}</span><b>${rupiah(p.price)}</b>
       </button>`).join("");
     if (html !== isiAndalan) $("#andalan").innerHTML = isiAndalan = html;
@@ -51,6 +51,7 @@
     const waktu = ([j, m]) => new Date(kini).setHours(j, m, 0, 0);
     const buka = kini.getDay() !== 0 && kini >= waktu(BUKA) && kini < waktu(TUTUP);
     $("#jamLabel").textContent = buka ? "Kantin tutup dalam" : "Kantin sedang tutup";
+    $("#hitung").classList.toggle("tutup", !buka);
     const d = Math.floor((waktu(TUTUP) - kini) / 1000);
     $("#jam").hidden = !buka;
     if (buka) $("#jam").textContent = [d / 3600, (d % 3600) / 60, d % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(" : ");
@@ -63,7 +64,7 @@
   $("#btnAcak").addEventListener("click", () => {
     if (berputar) return;
     if (!window.state || !bisaDipesan().length) {
-      $("#hasilAcak").innerHTML = `<div class="e">😴</div><div class="t">Belum ada menu yang bisa dipesan</div>`;
+      $("#hasilAcak").innerHTML = `<div class="t"><b>Belum ada menu yang bisa diacak</b><small>Semua menu sedang habis atau tokonya tutup.</small></div>`;
       return;
     }
     berputar = true;
