@@ -2,6 +2,10 @@
 
 Website pemesanan makanan untuk kantin Politeknik Negeri Sriwijaya (Polsri), Palembang. Pembeli memilih menu dari beberapa warung sekaligus, checkout, lalu memantau status pesanan sampai siap diambil di kantin atau diantar ke meja atau ruang kuliah. Data toko, menu, dan pesanan disimpan di Cloud Firestore, jadi perubahan dari penjual langsung muncul di halaman pembeli tanpa perlu memuat ulang.
 
+Halaman pembeli bisa dilihat online di https://kantin-sudut-rasa-polsri.vercel.app
+
+Lokasi: area kantin kampus Politeknik Negeri Sriwijaya, 2P8J+RX5, Bukit Lama, Kec. Ilir Barat I, Kota Palembang, Sumatera Selatan. Admin kantin: 0831-7808-9019 (WhatsApp).
+
 ## Isi repository
 
 | File | Fungsi |
@@ -10,7 +14,9 @@ Website pemesanan makanan untuk kantin Politeknik Negeri Sriwijaya (Polsri), Pal
 | `firebase-config.js` | Konfigurasi proyek Firebase (`window.FIREBASE_CONFIG`) dan pengaturan kantin (`window.KANTIN`): nama kantin, nomor WhatsApp pengelola, dan daftar voucher. |
 | `tiket.js`, `tiket.css` | Tiket pesanan dengan barcode Code 39 dari nomor pesanan. Dipakai bersama oleh halaman pembeli, penjual, dan kasir. |
 | `elemen.js`, `elemen.css` | Tambahan di halaman pembeli: tiga menu dengan rating tertinggi, pencarian di bagian atas, hitung mundur jam tutup kantin, tombol Acak Menu, dan tombol kembali ke atas. |
-| `index.css`, `tema.css` | Gaya dasar halaman dan tema merah Kantin Polsri (font Hind dan Lobster Two dari Google Fonts). |
+| `index.css`, `tema.css` | Gaya dasar halaman dan tema merah Kantin Polsri (font Hind dan Lobster Two dari Google Fonts). `tema.css` juga dipakai `penjual.html`. |
+| `pembeli.css` | Tampilan halaman pembeli: header putih, bagian atas krem dengan foto kantin, bagian Lokasi, dan potongan tiket di Cara Pesan. Dimuat terakhir dan hanya oleh `index.html`, jadi halaman penjual tidak ikut berubah. |
+| `poto1.jpeg` | Foto area makan kantin, dipakai di bagian atas halaman pembeli. |
 | `firestore (2).rules` | Aturan keamanan Cloud Firestore. |
 | `server.py` | Server lokal untuk mencoba website di komputer sendiri atau dari HP. |
 
@@ -68,6 +74,6 @@ Dengan `--lan`, terminal menampilkan alamat yang bisa diketik di HP, misalnya `h
 ## Alur pesanan
 
 1. Pembeli memasukkan menu ke keranjang. Keranjang disimpan di `localStorage`, jadi isinya tetap ada walaupun tab ditutup.
-2. Saat checkout, isi keranjang dipisah per toko. Tiap toko menerima pesanan sendiri dengan nomor berformat `KS-` diikuti 6 karakter acak.
+2. Saat checkout, isi keranjang dipisah per toko. Tiap toko menerima pesanan sendiri dengan nomor berformat `KS-` diikuti 6 karakter acak. Setelah pesanan tersimpan, tab baru membuka WhatsApp admin (`window.KANTIN.waNumber`) dengan rincian pesanan yang sudah terisi. Tab itu dibuka saat tombol Pesan Sekarang ditekan supaya tidak diblokir browser, lalu ditutup lagi kalau pesanan gagal tersimpan.
 3. Status pesanan disimpan sebagai angka: 0 Diterima, 1 Sedang Dimasak, 2 Siap Diambil / Diantar, 3 Selesai, dan -1 Dibatalkan. Halaman pembeli memantau perubahan status secara langsung lewat `onSnapshot`.
 4. Pembeli bisa membuka Pesanan Saya atau memasukkan nomor pesanan untuk melacaknya, lalu menampilkan tiket berbarcode.
