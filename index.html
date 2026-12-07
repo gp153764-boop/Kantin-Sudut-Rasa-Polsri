@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kantin Sudut Rasa Polsri - Pesan Cepat, Tanpa Antre</title>
+<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="elemen.css">
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+<div class="warn" id="warn">⚠️ Firebase belum diatur. Isi <b>firebase-config.js</b> lalu muat ulang halaman (lihat PANDUAN.md).</div>
+<header>
+  <div class="nav">
+    <div class="logo">🍽️ Kantin Sudut Rasa <span style="color:#b57800">Polsri</span></div>
+    <a class="btn" href="penjual.html#daftar">🧑‍🍳 Daftar Jadi Penjual</a>
+    <button class="btn" onclick="openOrders()">📋 Pesanan Saya <span class="badge" id="ordCount">0</span></button>
+    <button class="btn pri" onclick="openCart()">🛒 Keranjang <span class="badge" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<div class="marquee"><div><span>🍜 Pesan dari ruang kuliah, ambil tanpa antre</span><span>⏰ Buka Senin–Sabtu 06.30–16.00</span><span>🛵 Bisa diantar ke meja atau ruang kuliah</span><span>🔔 Pantau status pesanan langsung</span><span aria-hidden="true">🍜 Pesan dari ruang kuliah, ambil tanpa antre</span><span aria-hidden="true">⏰ Buka Senin–Sabtu 06.30–16.00</span><span aria-hidden="true">🛵 Bisa diantar ke meja atau ruang kuliah</span><span aria-hidden="true">🔔 Pantau status pesanan langsung</span></div></div>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="tag">Kantin Politeknik Negeri Sriwijaya 🎓</span>
+      <h1>Lapar habis praktikum? Pesan dari ruang kuliah, ambil tanpa antre.</h1>
+      <p>Warung-warung kantin Polsri dalam satu tempat. Pilih toko, pesan, lalu pantau sampai siap diambil atau diantar.</p>
+      <a href="#toko"><button class="btn">Lihat Toko</button></a>
+      <button class="btn" onclick="openOrders()">Lacak Pesanan</button>
+    </div>
+    <div class="hero-emoji">🍜</div>
+  </div>
+</section>
+
+<div class="angka">
+  <div><b id="nToko">–</b>Toko terdaftar</div>
+  <div><b id="nBuka">–</b>Toko buka</div>
+  <div><b id="nMenu">–</b>Pilihan menu</div>
+</div>
+
+<main>
+  <div class="info">
+    <div>⏰ <b>Jam Buka</b>Senin–Sabtu, 06.30 – 16.00</div>
+    <div>🏪 <b>Banyak Toko</b>Pesan dari beberapa toko sekaligus</div>
+    <div>💳 <b>Metode Pembayaran</b>Pilih metode yang tersedia dari setiap toko.</div>
+    <div>🔔 <b>Status Langsung</b>Pantau pesananmu real-time</div>
+  </div>
+
+  <div class="sec" id="secKategori" style="display:none">
+    <h2>Mau Makan Apa?</h2>
+    <div class="kategori" id="kategori"></div>
+  </div>
+
+  <div class="sec acak">
+    <div><h2>🎲 Bingung pilih menu?</h2>Biar kami yang pilihkan.<br><button class="btn" id="btnAcak" style="margin-top:10px">Acak Menu</button></div>
+    <div class="hasil" id="hasilAcak" aria-live="polite"><div class="e">❓</div><div class="t">Tekan “Acak Menu”</div></div>
+  </div>
+
+  <div class="sec" id="toko">
+    <h2>Toko di Kantin</h2>
+    <div class="stores" id="stores"></div>
+    <div class="join">
+      <div><b>Punya warung di Kantin Sudut Rasa?</b><br><span style="font-size:13px;color:var(--mut)">Daftarkan tokomu gratis dan terima pesanan langsung dari mahasiswa &amp; dosen.</span></div>
+      <a class="btn pri" href="penjual.html#daftar">Daftarkan Toko</a>
+    </div>
+  </div>
+
+  <h2 id="menu">Menu <span id="menuOf" style="color:var(--p)"></span></h2>
+  <div class="tools">
+    <input id="q" placeholder="🔍 Cari menu, contoh: nasi goreng" oninput="state.q=this.value;renderProducts()">
+    <select id="sort" style="max-width:190px" onchange="state.sort=this.value;renderProducts()">
+      <option value="">Urutkan</option><option value="lo">Harga terendah</option><option value="hi">Harga tertinggi</option><option value="rt">Rating tertinggi</option>
+    </select>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec tambahan">
+    <h2>Cara Pesan</h2>
+    <div class="langkah">
+      <div><i>🏪</i><b>Pilih Toko</b>Lihat warung dan menunya</div>
+      <div><i>🛒</i><b>Masukkan Keranjang</b>Bisa dari beberapa toko</div>
+      <div><i>📝</i><b>Checkout</b>Isi nama, WhatsApp, dan pembayaran</div>
+      <div><i>🔔</i><b>Ambil atau Diantar</b>Pantau sampai pesanan siap</div>
+    </div>
+  </div>
+
+  <div class="sec faq">
+    <h2>Pertanyaan Umum</h2>
+    <details><summary>Bagaimana cara membayar?</summary><p>Pilih metode pembayaran yang disediakan setiap toko saat checkout.</p></details>
+    <details><summary>Bisakah pesan dari beberapa toko sekaligus?</summary><p>Bisa. Pesanan akan dipisah per toko, masing-masing dengan nomor sendiri.</p></details>
+    <details><summary>Bagaimana cara melacak pesanan?</summary><p>Klik “Pesanan Saya” di bagian atas. Statusnya diperbarui otomatis.</p></details>
+    <details><summary>Apakah bisa diantar?</summary><p>Pilih “Antar ke meja / ruang kuliah” saat checkout, lalu isi lokasinya.</p></details>
+  </div>
+</main>
+
+<footer>
+  <div class="foot">
+    <div><h4>🍽️ Kantin Sudut Rasa</h4>Pesan makanan kantin Politeknik Negeri Sriwijaya, Palembang, secara online. Praktis dan tanpa antre.</div>
+    <div><h4>Layanan</h4>Status Pesanan<br>Bantuan &amp; FAQ<br><a href="penjual.html#daftar" style="color:#fdba74">Daftar Jadi Penjual</a><br><a href="penjual.html" style="color:#fdba74">Masuk Penjual</a></div>
+    <div><h4>Pembayaran</h4>Metode yang tersedia ditampilkan oleh setiap toko saat checkout.</div>
+    <div><h4>Hubungi Pengelola</h4><a href="#" style="color:#fdba74" onclick="waContact();return false">💬 WhatsApp Kantin</a></div>
+  </div>
+  <div class="copy">© 2026 Kantin Sudut Rasa Polsri. Semua hak dilindungi.</div>
+</footer>
+
+<button class="keatas" id="keAtas" aria-label="Kembali ke atas">↑</button>
+<button class="fab" onclick="toggleChat()">💬 Bantuan</button>
+<div class="toast" id="toast"></div>
+
+<!-- Keranjang -->
+<div class="ov" id="cartOv" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><h3>🛒 Keranjang</h3><button class="close" onclick="closeCart()">×</button></div>
+  <div class="db" id="cartBody"></div>
+  <div class="df">
+    <div class="tot big"><span>Subtotal</span><span id="cartSub">Rp 0</span></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn red" onclick="clearCart()">Kosongkan</button>
+      <button class="btn pri" style="flex:1" onclick="startCheckout()">Lanjut Checkout</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Checkout -->
+<div class="ov" id="coM"><div class="box">
+  <button class="close" onclick="closeModal('coM')">×</button>
+  <h3>Selesaikan Pesanan</h3><div class="sub" id="coSub"></div>
+  <form onsubmit="placeOrder(event)">
+    <div class="two">
+      <div><label>Nama Pemesan</label><input id="coName" required></div>
+      <div><label>No. WhatsApp</label><input id="coWa" inputmode="tel" placeholder="08xxxxxxxxxx" required></div>
+    </div>
+    <label>Cara Penerimaan</label>
+    <select id="coType" onchange="toggleType()"><option value="ambil">Ambil di kantin</option><option value="antar">Antar ke meja / ruang kuliah</option></select>
+    <div id="placeWrap" style="display:none"><label>Lokasi Pengantaran (gedung, ruang, atau meja)</label><input id="coPlace" placeholder="Contoh: Gedung Teknik Komputer, Ruang 2"></div>
+    <label>Metode Pembayaran</label>
+    <div id="coPays"></div>
+    <label>Catatan (opsional)</label><input id="coNote" placeholder="Contoh: tidak pedas, es dipisah">
+    <div style="margin-top:12px" id="coBreak"></div>
+    <div style="margin-top:6px">
+      <div class="tot"><span>Subtotal</span><span id="coSub2">Rp 0</span></div>
+      <div class="tot big"><span>Total Bayar</span><span id="coTot">Rp 0</span></div>
+    </div>
+    <button class="btn pri" id="coBtn" style="width:100%;margin-top:14px">Pesan Sekarang</button>
+  </form>
+</div></div>
+
+<!-- Struk -->
+<div class="ov" id="doneM"><div class="box">
+  <button class="close" onclick="closeModal('doneM')">×</button>
+  <h3>✅ Resi Pesanan</h3><div class="sub">Pesananmu sudah masuk ke toko. Ini adalah bukti pesanan, bukan bukti pembayaran.</div>
+  <div id="doneBody"></div>
+  <button class="btn pri print-btn" style="width:100%;margin-top:12px" onclick="printReceipt()">Cetak / Simpan Resi</button>
+  <button class="btn pri" style="width:100%;margin-top:12px" onclick="closeModal('doneM');openOrders()">Lacak Pesanan</button>
+</div></div>
+
+<!-- Pesanan -->
+<div class="ov" id="ordM"><div class="box wide">
+  <button class="close" onclick="closeModal('ordM')">×</button>
+  <h3>Pesanan Saya</h3><div class="sub">Status diperbarui otomatis saat toko memproses pesananmu.</div>
+  <form style="display:flex;gap:8px;margin-bottom:6px" onsubmit="trackById(event)">
+    <input id="trackId" placeholder="Punya nomor pesanan? Masukkan di sini" style="text-transform:uppercase"><button class="btn">Lacak</button>
+  </form>
+  <div id="ordList"></div>
+</div></div>
+
+<!-- Chat -->
+<div class="ov" id="chatM"><div class="box">
+  <button class="close" onclick="closeModal('chatM')">×</button>
+  <h3>💬 Asisten Kantin</h3><div class="sub">Tanya jam buka, pembayaran, atau pesanan.</div>
+  <div id="chatLog"></div>
+  <form style="display:flex;gap:8px" onsubmit="sendChat(event)"><input id="chatIn" placeholder="Ketik pertanyaan..." autocomplete="off"><button class="btn pri">Kirim</button></form>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CFG = window.FIREBASE_CONFIG || {};
+const K = window.KANTIN || {nama:"Kantin Sudut Rasa",waNumber:"6281234567890"};
+const LEGACY_PAYMENT_METHODS = [
+  {type:"cash",label:"Tunai (bayar di kasir)",details:"Bayar langsung di kasir"},
+  {type:"bank",label:"Transfer Bank",details:"Hubungi penjual untuk detail rekening"},
+  {type:"qris",label:"QRIS",details:"Hubungi penjual untuk kode QRIS"}
+];
+const STEPS = ["Diterima","Sedang Dimasak","Siap Diambil / Diantar","Selesai"];
+const configured = CFG.apiKey && !String(CFG.apiKey).startsWith("ISI");
+
+const $ = s => document.querySelector(s);
+const rp = n => "Rp " + Number(n).toLocaleString("id-ID");
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const httpsUrl = value => { try{ const u=new URL(String(value||"")); return u.protocol==="https:"?u.href:""; }catch(e){ return ""; } };
+const load = (k,d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d }catch(e){ return d } };
+const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} };
+
+const state = {
+  stores: [], products: [], cart: load("ks_cart",[]), myIds: load("ks_orders",[]), orders: {},
+  store:"all", cat:"Semua", q:"", sort:"", loaded:false, paymentMethodsByStore:{}
+};
+let db = null, unsubs = {};
+
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2800); }
+function openModal(id){ $("#"+id).classList.add("on"); }
+function closeModal(id){ $("#"+id).classList.remove("on"); }
+
+const getS = id => state.stores.find(s=>s.id===id);
+const getP = id => state.products.find(p=>p.id===id);
+const storeOpen = s => !!s && s.open!==false;
+
+/* ---------- Data real-time dari Firebase ---------- */
+let gotS=false, gotP=false;
+function startFirebase(){
+  if(!configured){ $("#warn").style.display="block"; state.loaded=true; renderAll(); return; }
+  db = getFirestore(initializeApp(CFG));
+  onSnapshot(collection(db,"stores"), snap=>{
+    state.stores = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    gotS=true; state.loaded=gotS&&gotP; renderAll();
+  }, err=>{ gotS=true; state.loaded=gotS&&gotP; renderAll(); toast("Gagal memuat toko: "+err.code); });
+  onSnapshot(collection(db,"products"), snap=>{
+    state.products = snap.docs.map(d=>({id:d.id,...d.data()}));
+    gotP=true; state.loaded=gotS&&gotP; renderAll();
+  }, err=>{ gotP=true; state.loaded=gotS&&gotP; renderAll(); toast("Gagal memuat menu: "+err.code); });
+  state.myIds.forEach(watchOrder);
+}
+function renderAll(){ renderStores(); renderCats(); renderProducts(); renderCart(); }
+
+/* ---------- Toko ---------- */
+function menuCount(id){ return state.products.filter(p=>p.storeId===id && p.available!==false).length; }
+function renderStores(){
+  if(!state.loaded){ $("#stores").innerHTML=`<div class="empty" style="grid-column:1/-1">Memuat toko…</div>`; return; }
+  if(!state.stores.length){ $("#stores").innerHTML=`<div class="empty" style="grid-column:1/-1"><div style="font-size:44px">🏪</div><b>Belum ada toko terdaftar</b><br>Jadilah penjual pertama di Kantin Sudut Rasa!</div>`; return; }
+  const all = `<button class="store ${state.store==="all"?"on":""}" data-s="all"><div class="se">🍽️</div><div><b>Semua Toko</b><small>${state.stores.length} toko</small></div></button>`;
+  $("#stores").innerHTML = all + state.stores.map(s=>`<button class="store ${state.store===s.id?"on":""}" data-s="${esc(s.id)}">
+    <div class="se">${esc(s.emoji||"🍽️")}</div>
+    <div><b>${esc(s.name)}</b><small>${esc(s.desc||s.type||"")}</small><span class="stt ${storeOpen(s)?"":"x"}">${storeOpen(s)?"● Buka":"● Tutup"}</span> <small style="display:inline">· ${menuCount(s.id)} menu</small></div></button>`).join("");
+  $("#stores").querySelectorAll(".store").forEach(b=>b.onclick=()=>{ state.store=b.dataset.s; state.cat="Semua"; renderStores(); renderCats(); renderProducts(); if(state.store!=="all") document.getElementById("menu").scrollIntoView({behavior:"smooth"}); });
+}
+
+/* ---------- Menu ---------- */
+function visibleProducts(){
+  return state.products.filter(p => p.available!==false && getS(p.storeId) && (state.store==="all"||p.storeId===state.store));
+}
+function renderCats(){
+  const cats = ["Semua", ...new Set(visibleProducts().map(p=>p.cat))];
+  if(!cats.includes(state.cat)) state.cat="Semua";
+  $("#cats").innerHTML = cats.map(c=>`<button class="chip ${c===state.cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ state.cat=b.dataset.cat; renderCats(); renderProducts(); });
+  const st = getS(state.store); $("#menuOf").textContent = st ? "· "+st.name : "";
+}
+function renderProducts(){
+  if(!state.loaded){ $("#grid").innerHTML=`<div class="empty" style="grid-column:1/-1">Memuat menu…</div>`; return; }
+  let list = visibleProducts().filter(p => (state.cat==="Semua"||p.cat===state.cat) && String(p.name).toLowerCase().includes(state.q.toLowerCase().trim()));
+  if(state.sort==="lo") list.sort((a,b)=>a.price-b.price);
+  if(state.sort==="hi") list.sort((a,b)=>b.price-a.price);
+  if(state.sort==="rt") list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(!list.length){
+    $("#grid").innerHTML = `<div class="empty" style="grid-column:1/-1"><div style="font-size:44px">🔎</div><b>${state.products.length?"Menu tidak ditemukan":"Menu belum tersedia"}</b><br>${state.products.length?"Coba kata kunci atau toko lain.":"Toko belum mengisi menu."}</div>`; return;
+  }
+  $("#grid").innerHTML = list.map(p=>{
+    const s = getS(p.storeId), closed = !storeOpen(s), out = p.stock<=0, low = p.stock>0 && p.stock<=5;
+    const pic = p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" onerror="this.remove()">` : "";
+    const label = closed?"Toko tutup":out?"Habis":low?"Sisa "+p.stock:"Tersedia";
+    return `<div class="card">
+      <div class="pic">${pic}${p.img?"":esc(p.emoji||"🍽️")}<span class="st ${closed||out||low?"low":""}">${label}</span></div>
+      <div class="cb"><span class="shop">${esc(s.emoji||"🏪")} ${esc(s.name)}</span><span class="cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><span class="rt">⭐ ${Number(p.rating||4.5).toFixed(1)}</span>
+      <div class="pr">${rp(p.price)}</div>
+      <div class="row"><button class="btn pri sm" ${closed||out?"disabled":""} onclick="addToCart('${esc(p.id)}')">+ Keranjang</button></div></div></div>`;
+  }).join("");
+}
+
+/* ---------- Keranjang ---------- */
+function addToCart(id){
+  const p = getP(id); if(!p) return;
+  if(!storeOpen(getS(p.storeId))){ toast("Toko sedang tutup"); return; }
+  const it = state.cart.find(c=>c.id===id);
+  if((it?it.qty:0) >= p.stock){ toast("Stok tidak cukup"); return; }
+  if(it) it.qty++; else state.cart.push({id,qty:1});
+  save("ks_cart",state.cart); renderCart(); toast(p.name+" ditambahkan 🛒");
+}
+function chgQty(id,d){
+  const it = state.cart.find(c=>c.id===id); if(!it) return;
+  const p = getP(id); const n = it.qty+d;
+  if(d>0 && p && n>p.stock){ toast("Stok tidak cukup"); return; }
+  if(n<=0) state.cart = state.cart.filter(c=>c.id!==id); else it.qty=n;
+  save("ks_cart",state.cart); renderCart();
+}
+const cartLines = () => state.cart.map(c=>({c,p:getP(c.id)})).filter(x=>x.p && getS(x.p.storeId));
+function cartSub(){ return cartLines().reduce((s,x)=>s+x.p.price*x.c.qty,0); }
+function groupByStore(){
+  const g = {};
+  cartLines().forEach(x=>{ (g[x.p.storeId] = g[x.p.storeId] || []).push(x); });
+  return g;
+}
+function getPaymentMethods(store){
+  const methods = Array.isArray(store && store.paymentMethods) ? store.paymentMethods.filter(m=>m && typeof m.label==="string" && m.label.trim()) : [];
+  return methods.length ? methods.map(m=>({type:String(m.type||"other"),label:m.label.trim(),details:String(m.details||""),qrUrl:httpsUrl(m.qrUrl)})) : LEGACY_PAYMENT_METHODS;
+}
+function renderPaymentOptions(){
+  const groups=groupByStore();
+  state.paymentMethodsByStore={};
+  $("#coPays").innerHTML=Object.keys(groups).map(sid=>{
+    const store=getS(sid), methods=getPaymentMethods(store);
+    state.paymentMethodsByStore[sid]=methods;
+    return `<div class="pay-choice"><b>${esc(store.name)}</b>
+      <select class="coPay" data-store="${esc(sid)}" onchange="showPayDetails(this)">${methods.map((m,i)=>`<option value="${i}">${esc(m.label)}</option>`).join("")}</select>
+      <div class="hint coPayDetails"></div></div>`;
+  }).join("");
+  $("#coPays").querySelectorAll(".coPay").forEach(showPayDetails);
+}
+function showPayDetails(select){
+  const methods=state.paymentMethodsByStore[select.dataset.store]||[], method=methods[Number(select.value)];
+  const detail=select.parentElement.querySelector(".coPayDetails");
+  if(!method){ detail.textContent=""; return; }
+  detail.innerHTML=(method.details?`<div>${esc(method.details)}</div>`:"")+
+    (method.qrUrl?`<img src="${esc(method.qrUrl)}" alt="Kode QRIS ${esc(method.label)}">`:"");
+}
+function renderCart(){
+  if(state.loaded){ state.cart = state.cart.filter(c=>{ const p=getP(c.id); return p && getS(p.storeId); }); save("ks_cart",state.cart); }
+  const n = state.cart.reduce((s,c)=>s+c.qty,0);
+  $("#cartCount").textContent = n; $("#cartSub").textContent = rp(cartSub());
+  const g = groupByStore();
+  $("#cartBody").innerHTML = Object.keys(g).length ? Object.entries(g).map(([sid,lines])=>{
+    const s=getS(sid);
+    return `<div class="cg">${esc(s.emoji||"🏪")} ${esc(s.name)}</div>` + lines.map(({c,p})=>`<div class="ci"><div class="e">${esc(p.emoji||"🍽️")}</div><div class="t">${esc(p.name)}<small>${rp(p.price)}</small></div><div class="qty"><button onclick="chgQty('${esc(p.id)}',-1)">−</button><b>${c.qty}</b><button onclick="chgQty('${esc(p.id)}',1)">+</button></div></div>`).join("");
+  }).join("") : `<div class="empty"><div style="font-size:44px">🛒</div>Keranjang masih kosong</div>`;
+}
+function openCart(){ $("#cartOv").classList.add("on"); $("#drawer").classList.add("on"); }
+function closeCart(){ $("#cartOv").classList.remove("on"); $("#drawer").classList.remove("on"); }
+function clearCart(){ state.cart=[]; save("ks_cart",state.cart); renderCart(); }
+
+/* ---------- Checkout (satu pesanan per toko) ---------- */
+function startCheckout(){
+  if(!configured){ toast("Firebase belum diatur (lihat PANDUAN.md)"); return; }
+  if(!cartLines().length){ toast("Keranjang masih kosong"); return; }
+  const closed = Object.keys(groupByStore()).filter(sid=>!storeOpen(getS(sid)));
+  if(closed.length){ toast("Toko "+getS(closed[0]).name+" sedang tutup, hapus itemnya dulu"); return; }
+  closeCart();
+  const me = load("ks_me",{name:"",wa:""});
+  $("#coName").value=me.name; $("#coWa").value=me.wa;
+  const nS = Object.keys(groupByStore()).length;
+  $("#coSub").textContent = state.cart.reduce((s,c)=>s+c.qty,0)+" item dari "+nS+" toko"+(nS>1?" (dibuat "+nS+" pesanan terpisah)":"");
+  renderPaymentOptions(); calcTotals(); openModal("coM");
+}
+function toggleType(){ $("#placeWrap").style.display = $("#coType").value==="antar"?"":"none"; }
+function calcTotals(){
+  const g = groupByStore(); let sub=0;
+  $("#coBreak").innerHTML = Object.entries(g).map(([sid,lines])=>{
+    const s=getS(sid), ss=lines.reduce((t,x)=>t+x.p.price*x.c.qty,0); sub+=ss;
+    return `<div class="tot"><span>${esc(s.emoji||"🏪")} ${esc(s.name)}</span><span>${rp(ss)}</span></div>`;
+  }).join("");
+  $("#coSub2").textContent=rp(sub); $("#coTot").textContent=rp(sub);
+  return {sub,total:sub};
+}
+function newCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s="KS-"; for(let i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+async function placeOrder(e){
+  e.preventDefault();
+  const g = groupByStore();
+  for(const lines of Object.values(g)) for(const {c,p} of lines){ if(c.qty>p.stock){ toast("Stok "+p.name+" tidak cukup"); return; } }
+  const type=$("#coType").value, place=$("#coPlace").value.trim();
+  if(type==="antar" && !place){ toast("Isi lokasi pengantaran"); return; }
+  const base = { name:$("#coName").value.trim(), wa:$("#coWa").value.trim(), type, place, note:$("#coNote").value.trim(), status:0, paid:false };
+  const payments={};
+  for(const sid of Object.keys(g)){
+    const select=Array.from($("#coPays").querySelectorAll(".coPay")).find(el=>el.dataset.store===sid);
+    const method=(state.paymentMethodsByStore[sid]||[])[Number(select && select.value)];
+    if(!method){ toast("Pilih metode pembayaran untuk "+getS(sid).name); return; }
+    payments[sid]=method;
+  }
+  const orders = Object.entries(g).map(([sid,lines])=>{
+    const s=getS(sid), method=payments[sid], sub=lines.reduce((t,x)=>t+x.p.price*x.c.qty,0);
+    return {...base, pay:method.label, paymentDetails:method.details, paymentQrUrl:method.qrUrl||"",
+      code:newCode(), storeId:sid, storeName:s.name, storeWa:s.wa||"", createdAt:Date.now(),
+      items:lines.map(({c,p})=>({pid:p.id,name:p.name,price:p.price,qty:c.qty})), subtotal:sub, total:sub};
+  });
+  const btn=$("#coBtn"); btn.disabled=true; btn.textContent="Mengirim…";
+  const res = await Promise.allSettled(orders.map(o=>setDoc(doc(db,"orders",o.code),o)));
+  const ok = orders.filter((o,i)=>res[i].status==="fulfilled");
+  const fail = orders.length-ok.length;
+  if(ok.length){
+    save("ks_me",{name:base.name,wa:base.wa});
+    ok.forEach(o=>{ state.myIds.unshift(o.code); watchOrder(o.code); });
+    save("ks_orders",state.myIds);
+    const done = new Set(ok.map(o=>o.storeId));
+    state.cart = state.cart.filter(c=>{ const p=getP(c.id); return !(p && done.has(p.storeId)); });
+    save("ks_cart",state.cart); renderCart();
+    closeModal("coM"); showDone(ok);
+  }
+  if(fail) toast(fail+" pesanan gagal dikirim: "+(res.find(r=>r.status==="rejected").reason.code||"coba lagi"));
+  btn.disabled=false; btn.textContent="Pesan Sekarang";
+}
+function orderText(o){
+  return `*Pesanan ${o.storeName}* #${o.code}\nNama: ${o.name}\n`+
+    o.items.map(i=>`- ${i.name} x${i.qty} = ${rp(i.price*i.qty)}`).join("\n")+
+    `\nTotal: ${rp(o.total)}\nPembayaran: ${o.pay}`+(o.paymentDetails?`\nDetail: ${o.paymentDetails}`:"")+(o.paymentQrUrl?`\nQRIS: ${o.paymentQrUrl}`:"")+"\n"+
+    (o.type==="antar"?`Diantar ke: ${o.place}`:"Ambil di kantin")+(o.note?`\nCatatan: ${o.note}`:"");
+}
+function waOrder(code){
+  const o=state.orders[code]||window.__lastOrders?.find(x=>x.code===code); if(!o) return;
+  const num = String(o.storeWa||K.waNumber).replace(/\D/g,"").replace(/^0/,"62");
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(orderText(o)),"_blank");
+}
+function showDone(list){
+  window.__lastOrders = list;
+  $("#doneBody").innerHTML = list.map(o=>`<div class="ord"><div class="h"><span>${esc(o.storeName)}</span><span style="color:var(--p)">${esc(o.code)}</span></div>
+  <div class="hint">Waktu transaksi: ${new Date(o.createdAt).toLocaleString("id-ID")}</div>
+  <div class="hint">Pemesan: ${esc(o.name)} · ${esc(o.wa)}</div>
+  <ul>${o.items.map(i=>`<li>${esc(i.name)} × ${i.qty} — ${rp(i.price*i.qty)}</li>`).join("")}</ul>
+  <div class="tot big"><span>Total</span><span>${rp(o.total)}</span></div>
+  <div class="hint">Pembayaran: ${esc(o.pay)}${o.paymentDetails?" · "+esc(o.paymentDetails):""} · Menunggu konfirmasi toko</div>
+  ${httpsUrl(o.paymentQrUrl)?`<img src="${esc(httpsUrl(o.paymentQrUrl))}" alt="Kode QRIS" style="display:block;max-width:180px;max-height:180px;object-fit:contain;margin-top:8px">`:""}
+  <div class="hint">${o.type==="antar"?"Diantar ke "+esc(o.place):"Ambil di kantin"}</div>
+  <button class="btn sm" style="margin-top:8px" onclick="waOrder('${esc(o.code)}')">📲 Kirim salinan ke WhatsApp toko</button></div>`).join("");
+  openModal("doneM");
+}
+function printReceipt(){ window.print(); }
+
+/* ---------- Pelacakan pesanan (real-time) ---------- */
+function watchOrder(id){
+  if(!db || unsubs[id]) return;
+  unsubs[id] = onSnapshot(doc(db,"orders",id), snap=>{
+    if(!snap.exists()){ state.orders[id]=null; }
+    else{
+      const prev = state.orders[id], cur = {code:snap.id,...snap.data()};
+      if(prev && prev.status!==cur.status){
+        if(cur.status===2) toast("🔔 Pesanan "+id+" dari "+cur.storeName+" sudah siap!");
+        else if(cur.status===-1) toast("Pesanan "+id+" ditolak oleh toko");
+        else toast("Status "+id+": "+STEPS[cur.status]);
+      }
+      state.orders[id]=cur;
+    }
+    updateOrdUI();
+  }, ()=>{});
+}
+function updateOrdUI(){
+  const active = state.myIds.filter(id=>state.orders[id] && state.orders[id].status>=0 && state.orders[id].status<3).length;
+  $("#ordCount").textContent = active;
+  if($("#ordM").classList.contains("on")) renderOrders();
+}
+function renderOrders(){
+  const list = state.myIds.map(id=>state.orders[id]).filter(Boolean);
+  $("#ordList").innerHTML = list.length ? list.map(o=>`<div class="ord">
+    <div class="h"><span>${esc(o.storeName)} · ${esc(o.code)}</span><span>${rp(o.total)}</span></div>
+    <div class="hint">${new Date(o.createdAt).toLocaleString("id-ID")} · ${o.type==="antar"?"Antar: "+esc(o.place):"Ambil di kantin"}</div>
+    <ul>${o.items.map(i=>`<li>${esc(i.name)} × ${i.qty}</li>`).join("")}</ul>
+    ${o.status>=0?`<div class="steps">${STEPS.map((s,i)=>`<i class="${i<=o.status?"on":""}"></i>`).join("")}</div><div class="stl">${o.status===2?"🔔 ":""}${STEPS[o.status]}</div>`:`<div class="stl cx">Ditolak / dibatalkan toko</div>`}
+    <div class="hint">Pembayaran: ${esc(o.pay||"")} ${o.paymentDetails?"· "+esc(o.paymentDetails):""}</div>
+    ${httpsUrl(o.paymentQrUrl)?`<img src="${esc(httpsUrl(o.paymentQrUrl))}" alt="Kode QRIS" style="display:block;max-width:180px;max-height:180px;object-fit:contain;margin-top:8px">`:""}
+    <div class="hint">${o.paid?"✅ Sudah dibayar":"Belum dibayar"}</div>
+  </div>`).join("") : `<div class="empty"><div style="font-size:44px">📋</div>Belum ada pesanan di perangkat ini</div>`;
+}
+function openOrders(){ renderOrders(); openModal("ordM"); }
+function trackById(e){
+  e.preventDefault(); const id=$("#trackId").value.trim().toUpperCase(); if(!id) return;
+  if(!configured){ toast("Firebase belum diatur"); return; }
+  if(!state.myIds.includes(id)){ state.myIds.unshift(id); save("ks_orders",state.myIds); }
+  watchOrder(id); $("#trackId").value=""; setTimeout(()=>{ if(!state.orders[id]){ toast("Nomor pesanan tidak ditemukan"); state.myIds=state.myIds.filter(x=>x!==id); save("ks_orders",state.myIds); } },1800);
+}
+
+/* ---------- Bantuan ---------- */
+function waContact(){ window.open("https://wa.me/"+K.waNumber+"?text="+encodeURIComponent("Halo "+K.nama+", saya ingin bertanya."),"_blank"); }
+function toggleChat(){
+  openModal("chatM");
+  if(!$("#chatLog").children.length) botSay("Halo! 👋 Saya asisten "+K.nama+". Mau tanya cara pesan, pembayaran, atau cara daftar jadi penjual?");
+}
+function botSay(t){ const d=document.createElement("div"); d.className="msg b"; d.textContent=t; $("#chatLog").appendChild(d); $("#chatLog").scrollTop=1e5; }
+function sendChat(e){
+  e.preventDefault(); const v=$("#chatIn").value.trim(); if(!v) return;
+  const d=document.createElement("div"); d.className="msg u"; d.textContent=v; $("#chatLog").appendChild(d); $("#chatIn").value="";
+  const q=v.toLowerCase(); let r="Maaf, saya belum paham. Coba tanya soal jam buka, cara pesan, pembayaran, stok, atau daftar jadi penjual. Atau hubungi pengelola lewat WhatsApp di bagian bawah halaman.";
+  if(/penjual|daftar toko|jualan|berjualan|buka toko/.test(q)) r="Klik tombol “Daftar Jadi Penjual” di bagian atas, isi data toko, email, dan kata sandi. Setelah itu tokomu langsung muncul dan kamu bisa menambah menu.";
+  else if(/jam|buka|tutup/.test(q)) r="Kantin buka Senin–Sabtu pukul 06.30–16.00. Tiap toko juga bisa menutup tokonya sendiri saat kosong.";
+  else if(/cara|pesan|order|beli/.test(q)) r="Pilih toko → pilih menu → “+ Keranjang” → Checkout → isi nama & WhatsApp → Pesan Sekarang. Jika keranjang berisi beberapa toko, pesananmu dipisah per toko.";
+  else if(/bayar|pembayaran|qris|transfer|tunai|ewallet|e-wallet/.test(q)) r="Pilih salah satu metode pembayaran yang tersedia dari setiap toko saat checkout. Detail rekening atau QRIS akan ditampilkan jika disediakan penjual.";
+  else if(/voucher|diskon|promo|kode/.test(q)) r="Saat ini tidak ada voucher atau diskon. Harga yang ditampilkan adalah total yang dibayarkan.";
+  else if(/antar|meja|kelas/.test(q)) r="Pilih “Antar ke meja / ruang kuliah” saat checkout dan isi lokasinya, atau ambil sendiri di kantin.";
+  else if(/stok|habis|sisa/.test(q)) r="Menu yang bertuliskan “Habis” atau “Toko tutup” belum bisa dipesan.";
+  else if(/lacak|status|pesanan saya/.test(q)) r="Klik “Pesanan Saya” di atas. Statusnya: Diterima → Sedang Dimasak → Siap → Selesai, dan diperbarui otomatis.";
+  else if(/halo|hai|hi\b/.test(q)) r="Halo! Ada yang bisa dibantu? 😊";
+  setTimeout(()=>botSay(r),400);
+}
+
+Object.assign(window,{state,renderProducts,addToCart,chgQty,openCart,closeCart,clearCart,startCheckout,toggleType,placeOrder,openOrders,trackById,toggleChat,sendChat,waContact,waOrder,showPayDetails,printReceipt,openModal,closeModal});
+renderAll(); startFirebase(); updateOrdUI();
+</script>
+<script src="animasi.js"></script>
+<script src="elemen.js"></script>
+</body>
+</html>
